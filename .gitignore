@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+venv/
+.venv/
+# third-party instance files (see data/README.md)
+data/qaplib.npz
+# outputs that the scripts regenerate
+results_smoke/
+results/analysis/
+figures/*.pdf
+figures/*.png

@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "EFTMA for permutation problems: code, data and results"
+authors:
+  - family-names: Allawi
+    given-names: Ziyad T.
+    affiliation: "College of Artificial Intelligence, University of Baghdad"
+    email: ziyad.allawi@coeng.uobaghdad.edu.iq
+repository-code: "https://github.com/ziyadallawi/eftma-permutation"
+license: MIT
+version: "1.0.0"
+date-released: "2026-12-07"
+keywords:
+  - metaheuristics
+  - random keys
+  - permutation flow shop scheduling
+  - quadratic assignment problem
+  - Lamarckian learning

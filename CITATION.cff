@@ -6,6 +6,7 @@ authors:
     given-names: Ziyad T.
     affiliation: "College of Artificial Intelligence, University of Baghdad"
     email: ziyad.allawi@coeng.uobaghdad.edu.iq
+    orcid: "https://orcid.org/0000-0002-0128-1778"
 repository-code: "https://github.com/ziyadallawi/eftma-permutation"
 license: MIT
 version: "1.0.0"

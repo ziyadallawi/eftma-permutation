@@ -44,7 +44,10 @@ def task_list(smoke=False):
     vs = np.load(os.path.join(D, "vrf_small.npz")); vl = np.load(os.path.join(D, "vrf_large.npz"))
     small = tai + [(k, vs[k].shape[1], vs[k].shape[0]) for k in vs.files]
     large = [(k, vl[k].shape[1], vl[k].shape[0]) for k in vl.files if int(k.split('_')[-1]) in F1L_K]
-    q = np.load(os.path.join(D, "qaplib.npz"))
+    qf = os.path.join(D, "qaplib.npz")
+    q = np.load(qf) if os.path.exists(qf) else None
+    if q is None:
+        print("data/qaplib.npz not found: F2 (QAP) tasks are skipped, see data/README.md")
     for r in range(RUNS):
         for t in (30, 60):
             for nm, n, m in small:
@@ -53,7 +56,7 @@ def task_list(smoke=False):
         for nm, n, m in (large if r < F1L_RUNS else []):
             for a in PFSP_LARGE:
                 T.append(("F1L", "pfsp", nm, n, m, a, 30, r, n * m / 2 * 30 / 1000))
-        for t in (30, 60, 120):
+        for t in ((30, 60, 120) if q is not None else ()):
             for nm in QAP_SET:
                 n = q[nm + "_A"].shape[0]
                 for a in QAP_CONF:

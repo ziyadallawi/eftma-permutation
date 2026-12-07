@@ -19,6 +19,9 @@ for dec, ls, lam in [("rk",0,0),("lehmer",0,0),("neh",0,0),("rk",1,0),("rk",1,1)
     perm, c = eftma_perm("pfsp", P, 20, 3.0, seed=1, decoder=dec, ls=bool(ls), lamarck=bool(lam))
     assert makespan(P, perm) == c
     print(f"Ta001 dec={dec:6s} ls={ls} lamarck={lam}: Cmax={c} (BKS 1278)")
+if not os.path.exists(os.path.join(ROOT, "data", "qaplib.npz")):
+    print("data/qaplib.npz not found: QAP checks skipped")
+    raise SystemExit(0)
 z = np.load(os.path.join(ROOT, "data", "qaplib.npz")); A, B = z["nug12_A"], z["nug12_B"]
 for dec, ls in [("rk",0),("lehmer",0),("rk",1)]:
     perm, c = eftma_perm("qap", (A, B), 12, 2.0, seed=1, decoder=dec, ls=bool(ls))

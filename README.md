@@ -1,5 +1,5 @@
 # EFTMA for permutation problems
-
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24939409.svg)](https://doi.org/10.5281/zenodo.24939409)
 Code, data and results for the paper
 
 > Z. T. Allawi, *An Enhanced Fine-Tuning Meta-heuristic Algorithm for Permutation Problems: Encoding, Local Search and the Effect of the Time Budget* (submitted).

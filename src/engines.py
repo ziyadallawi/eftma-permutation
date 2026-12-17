@@ -17,7 +17,7 @@ Engines (parameters are the published defaults; none were tuned on these instanc
 import numpy as np
 
 from algos_batch import ftma, de, pso, lshade
-from ftma2 import ftma2, eftma_config
+from ftma2 import ftma2, eftma_config, eftma_ls_config
 from combi_eftma import TimeEvaluator, make_cost
 from pfsp import _seed as _seed_pfsp
 from qap import _seed as _seed_qap
@@ -47,7 +47,14 @@ def _eftma(ev, D, lb, ub, rng):
     return ftma2(ev, D, lb, ub, rng, **eftma_config(D))
 
 
-ENGINES = {"EFTMA": _eftma, "FTMA": ftma, "DE": de, "PSO": pso, "L-SHADE": lshade, "BRKGA": brkga}
+def _eftma_50l(ev, D, lb, ub, rng):
+    """EFTMA with N0 = 50 reduced to 4 (the setting used in the paper on the combinatorial problems)."""
+    return ftma2(ev, D, lb, ub, rng, **eftma_ls_config(D))
+
+
+# "EFTMA" is the setting fixed on CEC2017 (N0 = 10n), called "EFTMA (N0 = 10n)" in the paper;
+# "EFTMA-50L" is the setting called "EFTMA" in the paper (see README, Naming).
+ENGINES = {"EFTMA": _eftma, "EFTMA-50L": _eftma_50l, "FTMA": ftma, "DE": de, "PSO": pso, "L-SHADE": lshade, "BRKGA": brkga}
 
 
 def solve(engine, problem, data, n, time_limit_s, seed, ls=True, lamarck=True):

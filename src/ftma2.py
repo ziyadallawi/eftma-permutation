@@ -22,12 +22,31 @@ import numpy as np
 
 def ftma2(ev, D, lb, ub, rng, N=50, Nmin=None, step="dim", explore="toward",
           guide="best", adapt=False, a=0.0, b=2.0, cr=0.5, p=0.7, r=0.7,
-          limit=None, pb=0.1, H=6, q=0.5):
-    Ninit = N
+          limit=None, pb=0.1, H=6, q=0.5, n0_frac=None, n0_min=10, n0_probe=5):
     Nmin = N if Nmin is None else Nmin
     limit = (D * N // 10) if limit is None else limit
-    X = lb + rng.random((N, D)) * (ub - lb)
-    F = ev(X)
+    if n0_frac is None:
+        X = lb + rng.random((N, D)) * (ub - lb)
+        F = ev(X)
+    else:
+        # cost-aware initial population: evaluate a small probe, measure the share of the
+        # budget used per evaluation, and size the population so that its evaluation uses
+        # about n0_frac of the budget (between n0_min and the nominal N)
+        k = min(n0_probe, N)
+        X = lb + rng.random((k, D)) * (ub - lb)
+        F = ev(X)
+        ev.done                                   # refresh the consumed share
+        per = max(ev.nfe / ev.max, 1e-12) / k
+        N = int(np.clip(round(n0_frac / per), max(n0_min, k), N))
+        if N > k:
+            XR = lb + rng.random((N - k, D)) * (ub - lb)
+            X = np.vstack([X, XR])
+            F = np.concatenate([F, ev(XR)])
+    Ninit = N
+    try:
+        ev.n0 = N                                 # recorded for reporting
+    except AttributeError:
+        pass
     trials = np.zeros(N, int)
     g = np.argmin(F); xg, fg = X[g].copy(), F[g]
     MS = np.full(H, 1.0); MC = np.full(H, cr); k = 0
@@ -128,6 +147,18 @@ def ftma2(ev, D, lb, ub, rng, N=50, Nmin=None, step="dim", explore="toward",
             if Nn < X.shape[0]:
                 keep = np.argsort(F)[:Nn]
                 X, F, trials = X[keep], F[keep], trials[keep]
+
+
+def eftma_ls_config(D):
+    """EFTMA as used on the combinatorial problems (paper: "EFTMA"; code and results: "EFTMA-50L"):
+    all EFTMA settings, but an initial population of 50 reduced linearly to 4, because each
+    evaluation contains a local search."""
+    return dict(eftma_config(D), N=50, Nmin=4)
+
+
+def eftma_a_config(D, n0_frac=0.05):
+    """EFTMA with the cost-aware initial population (all other settings as in eftma_config)."""
+    return dict(eftma_config(D), n0_frac=n0_frac)
 
 
 def eftma_config(D):
